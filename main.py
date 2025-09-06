@@ -1,5 +1,6 @@
-from fastapi import FastAPI
 import json
+from fastapi import FastAPI
+from pydantic import BaseModel
 
 app = FastAPI()
 
@@ -18,6 +19,13 @@ def save_tasks(tasks):
     with open(DB_FILE,"w") as f:
         json.dump(tasks, f, indent=4)
 
+
+class Task(BaseModel):
+    title:str
+    description:str
+    status:str = "pending"
+
+
 @app.get("/")
 def read_all_task():
     tasks = load_tasks()
@@ -32,26 +40,26 @@ def read_task(task_id:int):
     return {"error":"Task not found"}
 
 @app.post("/tasks/{task_id}")
-def create_task(title:str,description:str):
+def create_task(task: Task):
     tasks = load_tasks()
     task = {
         "id": len(tasks) + 1,
-        "title": title,
-        "description": description,
-        "status": "pending"
+        "title": task.title,
+        "description": task.description,
+        "status": task.status
     }
     tasks.append(task)
     save_tasks(tasks)
     return {"message":"Task Created successfully","task":task}
 
 @app.put("/tasks/{task_id}")
-def update_task(task_id: int, title: str, description: str, status:str):
+def update_task(task_id: int, task: Task):
     tasks = load_tasks()
     for task in tasks:
         if task["id"] == task_id:
-            task["title"] = title
-            task["description"] = description
-            task["status"] = status
+            task["title"] = task.title
+            task["description"] = task.description
+            task["status"] = task.status
             save_tasks(tasks)
             return {"message":"Task updated successfully","task":task}
     return {"error": "Task not found"}
