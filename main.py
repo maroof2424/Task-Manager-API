@@ -1,4 +1,5 @@
 import json
+import uuid
 from fastapi import FastAPI
 from pydantic import BaseModel
 
@@ -43,7 +44,7 @@ def read_task(task_id:int):
 def create_task(task: Task):
     tasks = load_tasks()
     task = {
-        "id": len(tasks) + 1,
+        "id": str(uuid.uuid4()),
         "title": task.title,
         "description": task.description,
         "status": task.status
